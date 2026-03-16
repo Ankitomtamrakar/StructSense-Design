@@ -1,0 +1,15 @@
+packages:
+  "recharts": "For SFD/BMD diagrams and engineering data visualization"
+  "react-hook-form": "Form state management for complex engineering inputs"
+  "@hookform/resolvers": "Zod validation integration for input forms"
+  "zod": "Robust schema validation for engineering parameters"
+  "jspdf": "PDF report generation for structural designs"
+  "jspdf-autotable": "Table formatting in exported PDF reports"
+  "date-fns": "Formatting timestamps for saved designs"
+
+images: []
+
+notes:
+  - "The backend API is provided via the workspace library `@workspace/api-client-react`."
+  - "Orval mutations expect an object with a `data` property: e.g., `mutate({ data: formData })`."
+  - "All engineering modules utilize the shared ResultsPanel for consistent visualization."

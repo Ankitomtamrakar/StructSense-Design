@@ -1,15 +1,24 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: StructSense - Structural Engineering Design API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: slab
+    description: Slab design operations
+  - name: beam
+    description: Beam design operations
+  - name: column
+    description: Column design operations
+  - name: footing
+    description: Footing design operations
+  - name: designs
+    description: Saved design operations
 paths:
   /healthz:
     get:
@@ -24,6 +33,181 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /slab/design:
+    post:
+      operationId: designSlab
+      tags: [slab]
+      summary: Design a slab as per IS456
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SlabInput"
+      responses:
+        "200":
+          description: Slab design result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlabResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /beam/design:
+    post:
+      operationId: designBeam
+      tags: [beam]
+      summary: Design a beam as per IS456
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BeamInput"
+      responses:
+        "200":
+          description: Beam design result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BeamResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /column/design:
+    post:
+      operationId: designColumn
+      tags: [column]
+      summary: Design a column as per IS456
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ColumnInput"
+      responses:
+        "200":
+          description: Column design result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColumnResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /footing/design:
+    post:
+      operationId: designFooting
+      tags: [footing]
+      summary: Design a footing as per IS456
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FootingInput"
+      responses:
+        "200":
+          description: Footing design result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FootingResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /designs:
+    get:
+      operationId: listDesigns
+      tags: [designs]
+      summary: List all saved designs
+      responses:
+        "200":
+          description: List of saved designs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedDesign"
+    post:
+      operationId: saveDesign
+      tags: [designs]
+      summary: Save a design
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveDesignInput"
+      responses:
+        "201":
+          description: Design saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedDesign"
+
+  /designs/{id}:
+    get:
+      operationId: getDesign
+      tags: [designs]
+      summary: Get a saved design by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Saved design
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedDesign"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteDesign
+      tags: [designs]
+      summary: Delete a saved design
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +218,472 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    DesignCheck:
+      type: object
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+          enum: [pass, fail, warning]
+        actual:
+          type: number
+        allowable:
+          type: number
+        unit:
+          type: string
+        message:
+          type: string
+      required:
+        - name
+        - status
+        - message
+
+    ReinforcementBar:
+      type: object
+      properties:
+        location:
+          type: string
+        diameter:
+          type: number
+        count:
+          type: integer
+        spacing:
+          type: number
+        area:
+          type: number
+        description:
+          type: string
+      required:
+        - location
+        - diameter
+        - area
+        - description
+
+    DiagramPoint:
+      type: object
+      properties:
+        x:
+          type: number
+        shear:
+          type: number
+        moment:
+          type: number
+      required:
+        - x
+        - shear
+        - moment
+
+    SlabInput:
+      type: object
+      properties:
+        slabType:
+          type: string
+          enum: [one-way, two-way]
+        lx:
+          type: number
+          description: Shorter span in meters
+        ly:
+          type: number
+          description: Longer span in meters
+        deadLoad:
+          type: number
+          description: Dead load in kN/m2
+        liveLoad:
+          type: number
+          description: Live load in kN/m2
+        fck:
+          type: number
+          description: Concrete grade in N/mm2
+        fy:
+          type: number
+          description: Steel grade in N/mm2
+        supportCondition:
+          type: string
+          enum: [simply-supported, continuous, cantilever]
+        coverClear:
+          type: number
+          description: Clear cover in mm
+      required:
+        - slabType
+        - lx
+        - deadLoad
+        - liveLoad
+        - fck
+        - fy
+        - supportCondition
+        - coverClear
+
+    SlabResult:
+      type: object
+      properties:
+        overallDepth:
+          type: number
+          description: Overall depth in mm
+        effectiveDepth:
+          type: number
+          description: Effective depth in mm
+        ultimateLoad:
+          type: number
+          description: Ultimate load in kN/m2
+        momentX:
+          type: number
+          description: Design moment in X-direction in kN.m/m
+        momentY:
+          type: number
+          description: Design moment in Y-direction in kN.m/m
+        shearForce:
+          type: number
+          description: Design shear force in kN/m
+        reinforcement:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReinforcementBar"
+        checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/DesignCheck"
+        diagramPoints:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiagramPoint"
+        summary:
+          type: string
+      required:
+        - overallDepth
+        - effectiveDepth
+        - ultimateLoad
+        - momentX
+        - shearForce
+        - reinforcement
+        - checks
+        - diagramPoints
+        - summary
+
+    BeamInput:
+      type: object
+      properties:
+        span:
+          type: number
+          description: Span in meters
+        width:
+          type: number
+          description: Width in mm
+        depth:
+          type: number
+          description: Overall depth in mm
+        deadLoad:
+          type: number
+          description: Dead load in kN/m
+        liveLoad:
+          type: number
+          description: Live load in kN/m
+        fck:
+          type: number
+        fy:
+          type: number
+        supportCondition:
+          type: string
+          enum: [simply-supported, continuous, cantilever]
+        coverClear:
+          type: number
+      required:
+        - span
+        - width
+        - depth
+        - deadLoad
+        - liveLoad
+        - fck
+        - fy
+        - supportCondition
+        - coverClear
+
+    BeamResult:
+      type: object
+      properties:
+        effectiveDepth:
+          type: number
+        ultimateLoad:
+          type: number
+        maxMoment:
+          type: number
+          description: Maximum bending moment in kN.m
+        maxShear:
+          type: number
+          description: Maximum shear force in kN
+        reinforcement:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReinforcementBar"
+        checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/DesignCheck"
+        diagramPoints:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiagramPoint"
+        summary:
+          type: string
+      required:
+        - effectiveDepth
+        - ultimateLoad
+        - maxMoment
+        - maxShear
+        - reinforcement
+        - checks
+        - diagramPoints
+        - summary
+
+    ColumnInput:
+      type: object
+      properties:
+        length:
+          type: number
+          description: Unsupported length in meters
+        width:
+          type: number
+          description: Width in mm
+        depth:
+          type: number
+          description: Depth in mm
+        axialLoad:
+          type: number
+          description: Factored axial load in kN
+        momentMajor:
+          type: number
+          description: Factored moment about major axis in kN.m
+        momentMinor:
+          type: number
+          description: Factored moment about minor axis in kN.m
+        fck:
+          type: number
+        fy:
+          type: number
+        coverClear:
+          type: number
+        endCondition:
+          type: string
+          enum: [fixed-fixed, fixed-pinned, pinned-pinned]
+      required:
+        - length
+        - width
+        - depth
+        - axialLoad
+        - fck
+        - fy
+        - coverClear
+        - endCondition
+
+    ColumnResult:
+      type: object
+      properties:
+        slendernessRatio:
+          type: number
+        columnType:
+          type: string
+          description: Short or slender
+        effectiveLength:
+          type: number
+        mainReinforcement:
+          type: object
+          properties:
+            percentage:
+              type: number
+            areaRequired:
+              type: number
+            areaProvided:
+              type: number
+            bars:
+              type: string
+          required:
+            - percentage
+            - areaRequired
+            - areaProvided
+            - bars
+        lateralTies:
+          type: object
+          properties:
+            diameter:
+              type: number
+            spacing:
+              type: number
+          required:
+            - diameter
+            - spacing
+        reinforcement:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReinforcementBar"
+        checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/DesignCheck"
+        summary:
+          type: string
+      required:
+        - slendernessRatio
+        - columnType
+        - effectiveLength
+        - mainReinforcement
+        - lateralTies
+        - reinforcement
+        - checks
+        - summary
+
+    FootingInput:
+      type: object
+      properties:
+        columnWidth:
+          type: number
+          description: Column width in mm
+        columnDepth:
+          type: number
+          description: Column depth in mm
+        axialLoad:
+          type: number
+          description: Factored axial load in kN
+        momentX:
+          type: number
+          description: Moment in X direction in kN.m
+        momentY:
+          type: number
+          description: Moment in Y direction in kN.m
+        bearingCapacity:
+          type: number
+          description: Safe bearing capacity of soil in kN/m2
+        fck:
+          type: number
+        fy:
+          type: number
+        coverClear:
+          type: number
+        depthFooting:
+          type: number
+          description: Depth of footing below GL in meters
+      required:
+        - columnWidth
+        - columnDepth
+        - axialLoad
+        - bearingCapacity
+        - fck
+        - fy
+        - coverClear
+        - depthFooting
+
+    FootingResult:
+      type: object
+      properties:
+        footingSize:
+          type: object
+          properties:
+            length:
+              type: number
+            width:
+              type: number
+            depth:
+              type: number
+          required:
+            - length
+            - width
+            - depth
+        netSoilPressure:
+          type: number
+        grossSoilPressure:
+          type: number
+        bending:
+          type: object
+          properties:
+            momentX:
+              type: number
+            momentY:
+              type: number
+          required:
+            - momentX
+            - momentY
+        reinforcement:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReinforcementBar"
+        checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/DesignCheck"
+        summary:
+          type: string
+      required:
+        - footingSize
+        - netSoilPressure
+        - grossSoilPressure
+        - bending
+        - reinforcement
+        - checks
+        - summary
+
+    SavedDesign:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [slab, beam, column, footing]
+        inputData:
+          type: object
+        resultData:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - type
+        - inputData
+        - resultData
+        - createdAt
+        - updatedAt
+
+    SaveDesignInput:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [slab, beam, column, footing]
+        inputData:
+          type: object
+        resultData:
+          type: object
+      required:
+        - name
+        - type
+        - inputData
+        - resultData

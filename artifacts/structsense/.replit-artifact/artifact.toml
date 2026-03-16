@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "StructSense"
+version = "1.0.0"
+id = "artifacts/structsense"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 19440
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/structsense run dev"
+
+[services.env]
+PORT = "19440"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/structsense", "run", "build"]
+publicDir = "artifacts/structsense/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
